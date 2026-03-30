@@ -1,0 +1,123 @@
+Create the following:
+
+# Android Video Downloader (yt-dlp based)  
+**Software Requirements Specification (SRS)**
+
+**Project:** Android Video Downloader  
+**Version:** 1.0  
+**Date:** March 30, 2026  
+
+## 1. Introduction
+
+The application is a native Android video/audio downloader that uses the open-source **yt-dlp** library to download media from any supported HTTP/HTTPS URL.
+
+Primary features:
+- Acts as a sharing target for URLs from other apps
+- Provides a clean first-party UI for manual downloads
+- Offers advanced yt-dlp configuration options
+- Follows modern Android standards and Material 3 design
+
+## 2. Functional Requirements
+
+### FR-1 – yt-dlp Integration
+The app **shall** embed and invoke the open-source yt-dlp library (or an officially maintained Android-compatible wrapper) for all download operations. The integration **must** expose the full yt-dlp feature set.
+
+### FR-2 – Sharing Target (Intent Handler)
+The app **shall** register as a share target for `http`/`https` URLs:
+- Declare `ACTION_SEND` / `ACTION_VIEW` intent-filter for `text/plain` and `text/uri-list` in `AndroidManifest.xml`
+- When a URL is shared, the app **shall** automatically parse, validate, and start the download if supported by yt-dlp
+
+### FR-3 – Manual URL Entry
+The main screen **shall** provide a text field with a paste button for users to manually enter or paste any HTTP/HTTPS URL and trigger a download.
+
+### FR-4 – Download Options (Advanced Configuration)
+Before starting each download, the user **shall** be able to configure:
+- Quality / format selection (highest, 1080p, 720p, best-audio, etc.)
+- Media type: Video + Audio, Video only, or Audio only
+- Commonly used yt-dlp options, including but not limited to:
+  - `--format` / `-f`
+  - `--extract-audio` / `--audio-format`
+  - `--no-playlist` / `--yes-playlist`
+  - `--output` template
+  - `--restrict-filenames`
+  - `--ignore-errors`
+  - `--concurrent-fragments`
+  - `--cookies-from-browser` (if supported)
+  - Any other commonly used flags
+
+Options **shall** be presented in a Material 3 bottom sheet or dedicated settings screen with sensible defaults.
+
+### FR-5 – Download Execution & Storage
+- Downloads **shall** run in a background `WorkManager` or `ForegroundService`
+- Files **shall** be saved using `MediaStore` or Storage Access Framework (SAF) for full scoped storage compliance
+- User shall be able to choose the download destination folder
+
+### FR-6 – Error Propagation
+Any error or warning from the yt-dlp library **shall** be propagated to the UI with the original error message (via SnackBar, Dialog, or error screen). Silent failures are not allowed.
+
+### FR-7 – Progress & Status
+The app **shall** display real-time download progress, speed, ETA, and status for all active and completed downloads in a list view.
+
+## 3. User Interface & Design Requirements
+
+### UI-1 – Material 3 Design
+All UI components, colors, typography, and animations **shall** follow the Material 3 (Material You) design system, including dynamic color theming.
+
+### UI-2 – Modern Android UI
+The entire user interface **shall** be implemented using **Jetpack Compose**.
+
+### UI-3 – Accessibility & Localization
+- Full accessibility support (TalkBack, scalable fonts, high contrast)
+- String resources structured for easy localization (starting with English)
+
+## 4. Non-Functional & Technical Requirements
+
+### NFR-1 – Platform Compliance
+- **Target SDK:** Latest stable Android (Android 16 / API 36 or higher)
+- **Minimum SDK:** Android 8.0 (API 26)
+- Must follow modern Android architecture best practices (Jetpack libraries, Kotlin coroutines/Flow, Hilt/Dagger DI, etc.)
+
+### NFR-2 – Performance & Background Work
+Downloads **shall** respect battery optimization, Doze mode, and Android background execution limits.
+
+### NFR-3 – Security & Permissions
+- Minimum required permissions only: `INTERNET`, `POST_NOTIFICATIONS`, and scoped storage access via SAF
+- All network operations **shall** use HTTPS
+- No hard-coded credentials or unsafe file handling
+
+## 5. Analytics Requirements
+
+### AN-1 – Device Iformation Collection
+The app **shall** collect and send the following analytics data (on app start, download start/completion, and errors):
+
+- Android version (SDK level and release name)
+- Device model
+- Manufacturer
+- Market name (if available)
+- Build number
+- Build date
+- Kernel version
+- Other relevant `Build.*` fields
+
+### AN-2 – Analytics Transmission
+- Data **shall** be sent to an analytics service (Firebase Analytics or custom backend)
+- Transmission **shall** be anonymized and respect user opt-out and Google Play data safety policies
+
+## 6. Out of Scope
+- Built-in video/audio player
+- Subscription or premium features
+- Social media sharing features
+- Support for non-HTTP/HTTPS protocols
+- Custom Python interpreter (unless required by the yt-dlp wrapper)
+
+## 7. Acceptance Criteria
+- All functional requirements demonstrated in a working APK
+- Sharing a supported URL from any app launches the downloader automatically
+- yt-dlp error messages appear verbatim in the UI
+- UI passes Material 3 design review
+- Analytics payload includes all listed device fields
+- App complies with current Android security and privacy guidelines
+
+---
+
+**End of Document**n
